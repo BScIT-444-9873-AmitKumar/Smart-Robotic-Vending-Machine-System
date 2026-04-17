@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Robot Vending Machine</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ================= TOP BAR ================= -->
+<div class="top">
+  <div class="logo-area">
+    <div class="logo" id="logoBtn">
+      <img src="images/logo.png" alt="Robot Vending Logo">
+    </div>
+    <div class="welcome-text" id="welcomeText">WELCOME 🤖</div>
+  </div>
+  <div class="cart-btn" onclick="toggleCart()">
+    🛒
+    <div id="cartCount">0</div>
+  </div>
+</div>
+
+<!-- ================= ADVERTISEMENT ================= -->
+<div class="ad-area">
+  <img src="images/ad1.png" id="adImage" alt="Advertisement">
+</div>
+
+<!-- ================= USER UI ================= -->
+<div class="main" id="userUI">
+  <div class="products" id="products"></div>
+  <div class="quick-buy">
+    Selected: <b id="quickCount">0</b>
+    | Total: &#8377;<b id="totalAmount">0</b>
+    <button class="qb-buy" onclick="toggleCart()">&#128722; BUY PRODUCT</button>
+  </div>
+  <div class="help">
+    <b>Help:</b> Tap <b>+</b> to add &bull; <b>&minus;</b> to remove &bull; BUY to pay
+    <br><small>Long press Robot Logo for Admin</small>
+  </div>
+</div>
+
+<!-- ================= ADMIN PANEL ================= -->
+<div class="main" id="adminUI" style="display:none">
+
+  <!-- LOGIN -->
+  <div class="admin-box" id="loginBox">
+    <h2>&#128272; Admin Login</h2>
+    <input type="password" id="adminPin" placeholder="Enter PIN" maxlength="8">
+    <div class="admin-btn-row">
+      <button onclick="loginAdmin()">LOGIN</button>
+      <button class="btn-danger" onclick="showForgotPanel()">Forgot PIN?</button>
+      <button class="btn-secondary" onclick="closeAdmin()">BACK</button>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD PANEL -->
+  <div class="admin-box" id="forgotBox" style="display:none">
+    <h2>&#128273; Reset PIN</h2>
+    <p class="hint-text">Enter the master recovery key to reset your PIN.</p>
+    <input type="text" id="masterKey" placeholder="Enter Master Key" maxlength="20">
+    <input type="password" id="newPin" placeholder="New PIN (4-8 digits)" maxlength="8">
+    <input type="password" id="confirmPin" placeholder="Confirm New PIN" maxlength="8">
+    <div class="admin-btn-row">
+      <button onclick="resetPin()">RESET PIN</button>
+      <button class="btn-secondary" onclick="hideForgotPanel()">BACK</button>
+    </div>
+    <p class="hint-text">&#128161; Default Master Key: <b>ADMIN2024</b></p>
+  </div>
+
+  <!-- ADMIN DASHBOARD (shown after login) -->
+  <div id="adminDashboard" style="display:none">
+
+    <!-- TAB BAR -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" id="tab-refillBox" onclick="showTab('refillBox')">&#128230; Refill</button>
+      <button class="tab-btn" id="tab-reportBox" onclick="showTab('reportBox')">&#128202; Report</button>
+      <button class="tab-btn" id="tab-settingsBox" onclick="showTab('settingsBox')">&#9881; Settings</button>
+      <button class="tab-btn btn-danger" onclick="closeAdmin()">&#128281; Back</button>
+    </div>
+
+    <!-- REFILL STOCK -->
+    <div class="admin-box tab-panel" id="refillBox">
+      <h2>&#128230; Refill Stock</h2>
+      <div id="adminProducts" class="admin-product-grid"></div>
+    </div>
+
+    <!-- REPORT PANEL -->
+    <div class="admin-box tab-panel" id="reportBox" style="display:none">
+      <h2>&#128202; Sales Report</h2>
+
+      <div class="report-summary">
+        <div class="report-stat">
+          <div class="stat-label">Total Sales</div>
+          <div class="stat-value" id="rptTotalSales">&#8377;0</div>
+        </div>
+        <div class="report-stat">
+          <div class="stat-label">Transactions</div>
+          <div class="stat-value" id="rptTransCount">0</div>
+        </div>
+        <div class="report-stat">
+          <div class="stat-label">Items Sold</div>
+          <div class="stat-value" id="rptItemsSold">0</div>
+        </div>
+        <div class="report-stat">
+          <div class="stat-label">Today</div>
+          <div class="stat-value" id="rptToday">&#8377;0</div>
+        </div>
+      </div>
+
+      <h3>&#128203; Product Summary</h3>
+      <div class="report-table-wrap">
+        <table class="report-table">
+          <thead>
+            <tr><th>Product</th><th>Qty Sold</th><th>Revenue</th><th>Stock Left</th></tr>
+          </thead>
+          <tbody id="reportTableBody"></tbody>
+        </table>
+      </div>
+
+      <h3>&#128336; Transaction History</h3>
+      <div class="trans-list" id="transactionList"></div>
+
+      <div class="report-btn-row">
+        <button onclick="clearReport()" class="btn-danger">&#128465; Clear</button>
+        <button onclick="printReport()">&#128424; Print</button>
+        <button onclick="exportCSV()">&#128229; Export CSV</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-box tab-panel" id="settingsBox" style="display:none">
+      <h2>&#9881; Settings</h2>
+
+      <label class="settings-label">Raspberry Pi IP Address</label>
+      <input type="text" id="piIpInput" placeholder="e.g. 192.168.1.100">
+
+      <label class="settings-label">Pi Server Port</label>
+      <input type="number" id="piPortInput" placeholder="e.g. 5000" value="5000">
+
+      <label class="settings-label">Change Admin PIN</label>
+      <input type="password" id="changePinInput" placeholder="New PIN (4-8 digits)" maxlength="8">
+      <input type="password" id="changePinConfirm" placeholder="Confirm New PIN" maxlength="8">
+
+      <div class="admin-btn-row" style="margin-top:14px;">
+        <button onclick="saveSettings()">&#128190; Save Settings</button>
+        <button onclick="testConnection()">&#128225; Test Pi</button>
+      </div>
+      <div id="connStatus" class="conn-status"></div>
+    </div>
+
+  </div><!-- /adminDashboard -->
+</div><!-- /adminUI -->
+
+<!-- ================= CART ================= -->
+<div class="cart" id="cartBox">
+  <div class="cart-header">
+    Your Cart
+    <span onclick="toggleCart()">&#10006;</span>
+  </div>
+  <div class="cart-items" id="cartItems"></div>
+  <div style="padding:14px;font-size:24px;font-weight:bold;text-align:right;">
+    Total: &#8377;<span id="cartTotal">0</span>
+  </div>
+  <div class="cart-footer">
+    <button class="buy" id="buyBtn" onclick="checkout()" disabled>BUY</button>
+    <button class="close" onclick="toggleCart()">CLOSE</button>
+  </div>
+</div>
+
+<!-- ================= PAYMENT ================= -->
+<div class="payment" id="payment">
+  <div class="pay-box">
+    <h3>Scan QR to Pay</h3>
+    <img src="images/qr.png" alt="QR Code">
+    <h2 id="paymentText">Please Pay &#8377;0</h2>
+    <button id="doneBtn" disabled onclick="paymentDone()">Payment Done</button>
+    <button onclick="cancelPay()">Cancel</button>
+  </div>
+</div>
+
+<!-- ================= THANK YOU ================= -->
+<div class="payment" id="thankYouScreen" style="display:none">
+  <div class="pay-box">
+    <h2>&#129302; Product Dispensed</h2>
+    <h3>Thank You For Purchase</h3>
+    <p>Please collect your product</p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
